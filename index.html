@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Miniğimiz">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Miniğimizin Yolculuğu</title>
+<style>
+html,body{margin:0;height:100%}
+body{background:#2C1B3F;background:linear-gradient(155deg,#2C1B3F,#4A2A57 55%,#7A3D5E);color:#FFF3F6;font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;-webkit-text-size-adjust:100%;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;min-height:100%}
+.box{width:340px;max-width:90%;text-align:center}
+.box svg{display:block;margin:0 auto 14px}
+h1{font-family:Georgia,serif;font-size:28px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 18px;color:#E7C9D6;font-size:15px}
+input[type=password]{display:block;width:100%;box-sizing:border-box;font-size:18px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;-webkit-appearance:none;outline:none}
+label{display:block;margin:14px 0;font-size:15px;color:#E7C9D6}
+label input{width:20px;height:20px;vertical-align:-4px;margin-right:8px}
+button{display:block;width:100%;font-size:17px;font-weight:700;padding:12px;border:none;border-radius:999px;background:#FFB5C5;color:#2C1B3F;-webkit-appearance:none}
+button:disabled{opacity:.6}
+#msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#FFD3DC}
+</style>
+</head>
+<body>
+<form class="box" id="f" autocomplete="off">
+  <svg width="64" height="64" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="24" r="17" fill="#FCE3E8"/><path d="M22 34 V20" stroke="#5E9E86" stroke-width="3" stroke-linecap="round"/><path d="M22 22 C14 22 11 16 12 11 C18 11 22 15 22 22Z" fill="#5E9E86"/><path d="M22 20 C28 20 32 15 31 9 C25 9 22 13 22 20Z" fill="#8CC5AE"/></svg>
+  <h1>Miniğimizin Yolculuğu</h1>
+  <p>Parolayı girin</p>
+  <input type="password" id="pw" aria-label="Parola" autocapitalize="off" autocorrect="off">
+  <label><input type="checkbox" id="rem" checked>Bu iPad'de hatırla</label>
+  <button type="submit" id="go">Aç</button>
+  <div id="msg" aria-live="polite"></div>
+</form>
+<script>
+(function(){
+"use strict";
+var SALT="9KoHoevTBJ4qhQmyWHMf7Q==",ITER=310000,KEY="mny_k";
+var msg=document.getElementById("msg"),go=document.getElementById("go"),f=document.getElementById("f");
+var sub=window.crypto&&window.crypto.subtle;
+function say(t){msg.textContent=t;}
+function b64d(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function b64e(buf){var u=new Uint8Array(buf),s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
+function utf8(buf){
+  if(window.TextDecoder)return new TextDecoder("utf-8").decode(buf);
+  var u=new Uint8Array(buf),s="",i;for(i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  return decodeURIComponent(escape(s));
+}
+function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+var dataP=null;
+function getData(){
+  if(dataP)return dataP;
+  dataP=new Promise(function(ok,no){
+    var x=new XMLHttpRequest();
+    x.open("GET","veri.bin?v="+Date.now(),true);
+    x.responseType="arraybuffer";
+    x.onload=function(){if(x.status===200&&x.response)ok(x.response);else no(new Error("indir"));};
+    x.onerror=function(){no(new Error("indir"));};
+    x.send();
+  });
+  dataP["catch"](function(){dataP=null;});
+  return dataP;
+}
+function decryptHtml(key){
+  return getData().then(function(buf){
+    var u=new Uint8Array(buf);
+    if(u[0]!==77||u[1]!==78||u[2]!==89||u[3]!==49)throw new Error("bicim");
+    return sub.decrypt({name:"AES-GCM",iv:u.subarray(4,16)},key,u.subarray(16));
+  }).then(utf8);
+}
+function show(html){document.open();document.write(html);document.close();}
+function derive(pw){
+  return sub.importKey("raw",new Uint8Array(unescape(encodeURIComponent(pw)).split("").map(function(c){return c.charCodeAt(0);})),{name:"PBKDF2"},false,["deriveKey"]).then(function(base){
+    return sub.deriveKey({name:"PBKDF2",salt:b64d(SALT),iterations:ITER,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"]);
+  });
+}
+if(!sub||!window.Promise||!window.Uint8Array){
+  say("Bu tarayıcı şifre çözmeyi desteklemiyor (Web Crypto yok).");go.disabled=true;return;
+}
+var saved=read(KEY);
+if(saved){
+  say("Açılıyor…");go.disabled=true;
+  sub.importKey("raw",b64d(saved),{name:"AES-GCM"},true,["decrypt"]).then(decryptHtml).then(show)["catch"](function(e){
+    go.disabled=false;
+    if(e&&e.message==="indir"){say("Veri indirilemedi; bağlantı bekleniyor, kendiliğinden yeniden denenecek…");setTimeout(function(){location.reload();},60000);return;}
+    store(KEY,null);say("Kayıtlı parola artık geçmiyor; parolayı yeniden girin.");
+  });
+}
+f.addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var pw=document.getElementById("pw").value,rem=document.getElementById("rem").checked,key;
+  if(!pw){say("Parolayı yazın.");return;}
+  go.disabled=true;say("Açılıyor… (birkaç saniye sürebilir)");
+  derive(pw).then(function(k){key=k;return decryptHtml(k);}).then(function(html){
+    if(!rem){show(html);return;}
+    return sub.exportKey("raw",key).then(function(raw){store(KEY,b64e(raw));show(html);});
+  })["catch"](function(e){
+    go.disabled=false;
+    say(e&&e.message==="indir"?"Veri indirilemedi. İnternet bağlantısını kontrol edin.":"Parola yanlış.");
+  });
+},false);
+})();
+</script>
+</body>
+</html>
