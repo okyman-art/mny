@@ -12,17 +12,20 @@
 <title>Miniğimizin Yolculuğu</title>
 <style>
 html,body{margin:0;height:100%}
-body{background:#2C1B3F;background:linear-gradient(155deg,#2C1B3F,#4A2A57 55%,#7A3D5E);color:#FFF3F6;font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;-webkit-text-size-adjust:100%;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;min-height:100%}
+body{background:#0B0810;background-image:radial-gradient(70% 60% at 85% 0%,rgba(122,61,94,.30),rgba(122,61,94,0) 70%),radial-gradient(60% 55% at 0% 100%,rgba(74,42,87,.35),rgba(74,42,87,0) 70%);color:#E6DAE1;font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;-webkit-text-size-adjust:100%;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;min-height:100%}
 .box{width:340px;max-width:90%;text-align:center}
 .box svg{display:block;margin:0 auto 14px}
 h1{font-family:Georgia,serif;font-size:28px;margin:0 0 6px;font-weight:700}
-p{margin:0 0 18px;color:#E7C9D6;font-size:15px}
-input[type=password]{display:block;width:100%;box-sizing:border-box;font-size:18px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;-webkit-appearance:none;outline:none}
-label{display:block;margin:14px 0;font-size:15px;color:#E7C9D6}
+p{margin:0 0 18px;color:#9C8A96;font-size:15px}
+input[type=password]{display:block;width:100%;box-sizing:border-box;font-size:18px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#F1E6EC;-webkit-appearance:none;outline:none}
+label{display:block;margin:14px 0;font-size:15px;color:#BBA9B5}
 label input{width:20px;height:20px;vertical-align:-4px;margin-right:8px}
-button{display:block;width:100%;font-size:17px;font-weight:700;padding:12px;border:none;border-radius:999px;background:#FFB5C5;color:#2C1B3F;-webkit-appearance:none}
+button{display:block;width:100%;font-size:17px;font-weight:700;padding:12px;border:none;border-radius:999px;background:#C77790;color:#160F18;-webkit-appearance:none}
 button:disabled{opacity:.6}
-#msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#FFD3DC}
+#msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#F0A7B8}
+#hint{display:none;position:fixed;left:50%;bottom:16px;width:560px;max-width:94%;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#2A1E30;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.4;color:#EDE2E8;text-align:left}
+#hint b{color:#F0A7B8}
+html.tab #hint{display:block}
 </style>
 </head>
 <body>
@@ -35,9 +38,11 @@ button:disabled{opacity:.6}
   <button type="submit" id="go">Aç</button>
   <div id="msg" aria-live="polite"></div>
 </form>
+<div id="hint"><b>Tam ekran için:</b> Safari'de Paylaş düğmesi → <b>Ana Ekrana Ekle</b>. Sonra ana ekrandaki simgeden açın; Safari düğmeleri görünmez.</div>
 <script>
 (function(){
 "use strict";
+if(/iP(ad|hone|od)/.test(navigator.userAgent)&&!window.navigator.standalone)document.documentElement.className+=" tab";
 var SALT="9KoHoevTBJ4qhQmyWHMf7Q==",ITER=310000,KEY="mny_k";
 var msg=document.getElementById("msg"),go=document.getElementById("go"),f=document.getElementById("f");
 var sub=window.crypto&&window.crypto.subtle;
